@@ -27,8 +27,8 @@ added for effect.
   holistic, landscape, realm, tapestry, testament, underscore, foster, streamline, elevate,
   empower, cutting-edge, game-changer, unlock, navigate (outside navigation), journey, ensure
   (prefer "make sure" or say what checks it).
-- Call a thing by one name throughout. Do not swap in synonyms for variety: if it is a "board", it
-  stays a "board".
+- Call a thing by one name throughout. Do not swap in synonyms for variety: if it is a "watchlist",
+  it stays a "watchlist".
 - Use technical terms the reader knows. Explain a term the reader may not know in a few words the
   first time.
 
@@ -58,7 +58,7 @@ added for effect.
 ## Per text type
 
 - Commit message: one logical change per commit. Imperative subject under 72 characters that names
-  the change ("Add board archiving"), blank line, body that says why and what it affects when the
+  the change ("Add movie list archiving"), blank line, body that says why and what it affects when the
   diff does not show it. Follow the repository's previous commit style. No trailers the user did
   not ask for. Details in [commits.md](references/commits.md).
 - Pull request description: what changed, why, how it was verified, what is left.

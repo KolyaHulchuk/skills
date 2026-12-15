@@ -5,9 +5,9 @@ pytest-django:
 
 ## Choose the test
 
-- Test a feature through its URL: `client.post(reverse("boards:archive", args=[board.pk]))`, then
+- Test a feature through its URL: `client.post(reverse("lists:archive", args=[movie_list.pk]))`, then
   assert the status, the redirect or the JSON body, and the stored row read back from the database
-  (`Board.objects.get(pk=board.pk)`).
+  (`MovieList.objects.get(pk=movie_list.pk)`).
 - Test permissions on every view that reads or changes a user's data: anonymous gets the login
   redirect or 401, another user gets 404 or 403, and the stored row stays unchanged.
 - Unit test model methods and pure functions in `services.py` directly.

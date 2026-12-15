@@ -36,17 +36,17 @@ Before changing a definition, list its references and update every caller in the
   `str | None`, `type Pair = tuple[int, int]`. Never use `Any`, `cast` or a bare
   `# type: ignore` to silence the type checker. Narrow with `isinstance`, or parse unknown input at
   the boundary.
-- Raise a specific exception named after what happened: `class BoardAlreadyArchived(BoardError)`,
+- Raise a specific exception named after what happened: `class MovieListAlreadyArchived(MovieListError)`,
   with one base exception per module or app. Never raise bare `Exception`, and never pass state in
   the message for callers to parse.
-- Put the operation and the identifiers in the message: `BoardNotFound(f"archive board {board_id}")`.
+- Put the operation and the identifiers in the message: `MovieListNotFound(f"archive movie list {movie_list_id}")`.
   Name the operation, not the failure: no "failed to", "error" or "unable to".
-- When you translate an exception, chain it: `raise BoardNotFound(...) from err`. Catch only the
+- When you translate an exception, chain it: `raise MovieListNotFound(...) from err`. Catch only the
   exceptions you handle, as narrow as possible. Never `except Exception: pass`.
-- Callers check the exception type (`except BoardAlreadyArchived`), never `str(err)` or `err.args`.
+- Callers check the exception type (`except MovieListAlreadyArchived`), never `str(err)` or `err.args`.
 - Raise an exception or log it, never both. The code that handles the error (the view, the worker
-  loop, the command) logs it once with `logger.exception`, so each failure produces one log entry
-  with the traceback.
+  loop, the command) logs it once with `logger.exception(...)` inside the `except` block, so each
+  failure produces one log entry with the traceback.
 - Use timezone-aware datetimes everywhere: `datetime.now(UTC)`. Never `datetime.now()` without a
   zone or `datetime.utcnow()`. In Django, use `django.utils.timezone.now()`.
 - Model data with types: `@dataclass(frozen=True, slots=True)` for values, `enum.StrEnum` for a

@@ -4,17 +4,17 @@ Each pair shows a defect and its fix. Apply the same idea elsewhere.
 
 ## Known answers get a list, not free text
 
-Bad: a "Unit" text field with the placeholder "hours, pages, km". Users type "Hours ", "hrs" and
-"h" for the same thing.
+Bad: a "Country" text field with the placeholder "USA, UK, Ukraine". Users type "USA", "U.S." and
+"United States" for the same thing.
 
-Good: a searchable list of common units, with "Use “laps”" for a unit that is not listed.
+Good: a searchable list of countries, so every movie stores the same value for one country.
 
 ## Every number has bounds the user sees first
 
-Bad: an amount field that accepts `999999999.999` and says "Up to 2 decimals" only after submit.
+Bad: a rating field that accepts `999` and says "From 1 to 10" only after submit.
 
-Good: the hint says "Up to 24, 2 decimals" before typing, the field drops a third decimal as it is
-typed, and validation rejects 25 with "Use at most 24 hours.". All three read the same limit.
+Good: the hint says "From 1 to 10" before typing, the field drops letters as they are typed, and
+validation rejects 11 with "Use a score from 1 to 10.". All three read the same limit.
 
 ## Validate when the user leaves the field
 
@@ -77,9 +77,9 @@ request still runs after 300 ms.
 
 ## Icon buttons say what they do
 
-Bad: a "+" button with no accessible name that opens a menu of dates.
+Bad: a "+" button with no accessible name that opens a menu of lists.
 
-Good: a plus icon with the accessible name "Add 1 hour to Study today".
+Good: a plus icon with the accessible name "Add Dune to a list".
 
 ## Seen data shows without a flash
 

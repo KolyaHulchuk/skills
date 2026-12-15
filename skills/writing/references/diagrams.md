@@ -33,10 +33,10 @@ sequenceDiagram
     participant Web
     participant API
     participant DB
-    Web->>API: PATCH /boards/42 (title)
-    API->>DB: UPDATE board WHERE id AND owner_id
+    Web->>API: PATCH /lists/42 (name)
+    API->>DB: UPDATE movie_list WHERE id AND owner_id
     alt row updated
-        API-->>Web: 200 board
+        API-->>Web: 200 movie_list
     else no row
         API-->>Web: 404
     end

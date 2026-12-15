@@ -15,7 +15,7 @@ format-check: ## Fail when a file is not formatted
 validate: ## Validate the plugin, marketplace and skill frontmatter
 	claude plugin validate . --strict
 
-eval: ## Run eval cases against the baseline, e.g. make eval CASE='go-*'
+eval: ## Run eval cases against the baseline, e.g. make eval CASE='django-*'
 	claude plugin eval . --case '$(CASE)' --scaffold --allow-tools Write Edit --no-publish -j 6
 
 eval-quick: ## One run per case, plugin only, traces kept, e.g. make eval-quick CASE='prevent-*' DIR=evals-shell

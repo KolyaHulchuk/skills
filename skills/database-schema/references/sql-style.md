@@ -15,22 +15,22 @@ SQL files.
 
 ```sql
 SELECT id
-FROM boards_board
+FROM lists_movielist
 WHERE id = %(id)s;
 
 SELECT
   id,
-  workspace_id,
+  user_id,
   name
-FROM boards_board
-WHERE workspace_id = %(workspace_id)s
+FROM lists_movielist
+WHERE user_id = %(user_id)s
   AND id = %(id)s;
 
-UPDATE boards_board
+UPDATE lists_movielist
 SET
   name = %(name)s,
   version = version + 1
-WHERE workspace_id = %(workspace_id)s
+WHERE user_id = %(user_id)s
   AND id = %(id)s
   AND version = %(version)s
 RETURNING
@@ -41,11 +41,11 @@ RETURNING
 Table definitions in `RunSQL` align column definitions in columns:
 
 ```sql
-CREATE TABLE boards_board (
-    id           UUID        PRIMARY KEY,
-    workspace_id UUID        NOT NULL REFERENCES workspaces_workspace (id),
-    name         VARCHAR(80) NOT NULL,
-    created_at   TIMESTAMPTZ NOT NULL,
-    updated_at   TIMESTAMPTZ NOT NULL
+CREATE TABLE lists_movielist (
+    id         UUID        PRIMARY KEY,
+    user_id    INTEGER     NOT NULL REFERENCES auth_user (id),
+    name       VARCHAR(80) NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL
 );
 ```

@@ -18,14 +18,14 @@ live database from `migrations`. This skill covers how Django code is shaped.
 
 ## Where code goes
 
-- One app per domain area that owns its tables: `movies`, `reviews`, `accounts`. Never `core`,
+- One app per domain area that owns its tables: `movies`, `lists`, `users`. Never `core`,
   `common` or `main` as a place for everything.
 - Views, serializers and management commands parse input and render output. They call one function
   that does the work and contain no business rules.
-- A rule about one row lives in a model method (`board.archive(now)`). An operation that touches
+- A rule about one row lives in a model method (`movie_list.archive(now)`). An operation that touches
   several models, sends something or calls an external service lives in a function in the app's
   `services.py`, with typed parameters and no `request`.
-- Reusable read queries live on a custom `QuerySet` (`Board.objects.active().for_owner(user)`), so
+- Reusable read queries live on a custom `QuerySet` (`MovieList.objects.active().for_owner(user)`), so
   every view filters the same way.
 - Never put business logic in signals. A signal hides the call from the code that triggers it; call
   the function directly. Signals are for reacting to models you do not own.
@@ -35,7 +35,7 @@ live database from `migrations`. This skill covers how Django code is shaped.
 ## Data access
 
 - Scope every query to what the user may see, in the query itself:
-  `get_object_or_404(Note, pk=pk, owner=request.user)`, not a fetch by `pk` followed by a check.
+  `get_object_or_404(MovieList, pk=pk, owner=request.user)`, not a fetch by `pk` followed by a check.
   Lists, counts, exports and background jobs apply the same filter as single reads.
 - Load related rows in the same query as the rows that use them: `select_related` for a foreign key
   or one-to-one, `prefetch_related` for reverse foreign keys and many-to-many. A loop or a template

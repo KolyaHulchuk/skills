@@ -19,7 +19,7 @@ A test is evidence only if it fails when the behavior breaks.
 
 ## Write the test
 
-- Name the test after the behavior: "rejects an archived board", not "test update 2".
+- Name the test after the behavior: "rejects an archived movie list", not "test update 2".
 - Take expected values from an independent source: a literal worked out by hand, the spec, a known
   example. An expected value computed the way the code computes it passes by construction.
 - Assert the outcome a user or caller sees, including what was stored. "Did not crash" is not an

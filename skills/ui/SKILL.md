@@ -54,7 +54,7 @@ Passing tests and matching the design is not enough: prove it by using the scree
 
 ## Words
 
-- Write copy by the `writing` skill. Name the object and the result: "Add 1 hour to Study", not
+- Write copy by the `writing` skill. Name the object and the result: "Add Dune to watchlist", not
   "Submit" or "+".
 - One thing keeps one name everywhere: menu, dialog title, button and docs.
 - A placeholder shows one example of the expected value, never the label or a list of options.

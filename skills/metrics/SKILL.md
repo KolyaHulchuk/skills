@@ -9,7 +9,7 @@ description: Name, type and label application metrics with OpenTelemetry semanti
 
 - For every request path and job: rate, errors and duration (RED). For every pool or queue:
   utilization, saturation and errors (USE).
-- A business event that matters for decisions gets a counter, such as `habit.board.created`.
+- A business event that matters for decisions gets a counter, such as `moviehub.movie_list.created`.
 - Before adding a custom metric, check whether the instrumentation library already exports it
   (`opentelemetry-instrumentation-django`, `-psycopg`, `-redis`, `-celery`, the Python
   runtime metrics).
@@ -37,5 +37,5 @@ description: Name, type and label application metrics with OpenTelemetry semanti
 - Every attribute value comes from a small, fixed set: method, route template, status code, outcome.
 - Never put user IDs, emails, raw URLs, request IDs or free text in attributes: each new value
   creates a new time series. Put them in logs and traces instead.
-- Use the route template (`/boards/<uuid:pk>/`, Django's `request.resolver_match.route`), never
+- Use the route template (`/movies/<int:pk>/`, Django's `request.resolver_match.route`), never
   the concrete path.
