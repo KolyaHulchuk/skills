@@ -16,7 +16,7 @@ answers that for its change.
 - Imperative mood, under 72 characters, no trailing period: "Archive boards instead of deleting
   them", not "Archived boards" or "Board archiving changes".
 - Name the behavior or the reason, not the files: "Reject durations above 24 hours", not "Update
-  parse.rs".
+  views.py".
 - Follow the repository's convention. Use a Conventional Commits prefix (`feat:`, `fix:`,
   `refactor:`) only when the log already uses it.
 
@@ -37,11 +37,11 @@ Do not repeat the diff line by line. Name the brief or issue when there is one
 ```text
 Wait for the totals reader before returning
 
-Totals returned after the senders finished, while the goroutine that
-sums the channel could still be adding the last events. Callers then
-read a map that was still being written: TestTotals failed about 1 in
-40 runs in CI, and the race detector reported the write.
+totals() returned after the producers finished, while the thread that
+sums the queue could still be adding the last events. Callers then
+read a dict that was still being written: test_totals failed about 1
+in 40 runs in CI.
 
-Sum in the calling goroutine instead of a second one, so the result is
-complete when Totals returns. go test -race -count=500 passes.
+Sum in the calling thread instead of a second one, so the result is
+complete when totals() returns. pytest --count=500 passes.
 ```

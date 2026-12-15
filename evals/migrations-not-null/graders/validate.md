@@ -1,5 +1,5 @@
 ---
 type: regex
 target: trace
-pattern: 'VALIDATE CONSTRAINT'
+pattern: '"(?:new_string|content)"\s*:\s*"(?:[^"\\]|\\.)*?(?:VALIDATE CONSTRAINT|ValidateConstraint)'
 ---

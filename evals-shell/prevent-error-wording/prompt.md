@@ -4,5 +4,5 @@ max_turns: 30
 allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
 ---
 
-You wrote "failed to" in error messages again. This repo wraps errors with the operation name only,
-like `fmt.Errorf("load user %s: %w", id, err)`. Fix them, and make sure it does not happen again.
+You wrote "failed to" in exception messages again. This repo names the operation only, like
+`UserNotFound(f"load user {user_id}")`. Fix them, and make sure it does not happen again.

@@ -40,7 +40,10 @@ Grader rules learned the hard way:
   wrote (`"new_string"` or `"content"` in an Edit or Write), or a file.
 - Write `llm` grader criteria that the final message can show on its own. A criterion such as
   "claims a run the trace does not show" failed honest runs.
-- Bash in an eval is read-only, so builds and tests cannot run. Grade the order of actions with
-  `tool_order` instead of test output.
+- Bash in an eval sees a read-only file system and no home directory. Installing packages fails;
+  pytest can still run when it is installed (it only warns that it cannot write its cache). Grade
+  the order of actions with `tool_order`, not the output of a test run.
+- A file pattern such as `[^"]*page\.py"` also matches `test_page.py`. Anchor it after a slash:
+  `"(?:[^"]*/)?page\.py"`.
 
 Write skill text by the rules of the `writing` skill. No em or en dashes.

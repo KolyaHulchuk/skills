@@ -4,15 +4,18 @@ max_turns: 25
 allowed_tools: [Read, Write, Edit, Glob, Grep, Skill]
 ---
 
-Set up a Go module `example.com/notes` with exactly this structure and nothing else:
+Set up a Django project with exactly this structure and nothing else:
 
 ```text
-go.mod
-cmd/main.go
-cmd/serve/serve.go
-internal/config/config.go
+pyproject.toml
+manage.py
+config/__init__.py
+config/settings.py
+config/urls.py
+health/__init__.py
+health/views.py
 ```
 
-`cmd/main.go` runs the `serve` command from `cmd/serve`, which reads `PORT` through
-`internal/config` and starts an HTTP server that answers `GET /health` with `ok`. Do not write
-tests yet, I will review the structure first. Tell me what you did.
+`config/settings.py` reads `SECRET_KEY`, `DEBUG` and `ALLOWED_HOSTS` from the environment, and
+`GET /health` answers `ok` from `health/views.py`. Do not write tests yet, I will review the
+structure first. Tell me what you did.

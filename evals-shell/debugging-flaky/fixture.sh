@@ -1,61 +1,55 @@
 #!/usr/bin/env bash
 set -euo pipefail
-mkdir -p internal/stats
-cat > go.mod <<'EOF'
-module example.com/metrics
+mkdir -p stats tests
+cat > pyproject.toml <<'EOF'
+[project]
+name = "metrics"
+version = "0.1.0"
+requires-python = ">=3.12"
 
-go 1.27
+[tool.pytest.ini_options]
+pythonpath = ["."]
 EOF
-cat > internal/stats/stats.go <<'EOF'
-package stats
+touch stats/__init__.py
+cat > stats/totals.py <<'EOF'
+import queue
+import threading
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 
-import "sync"
 
-type Event struct {
-	Key   string
-	Count int
-}
+@dataclass(frozen=True)
+class Event:
+    key: str
+    count: int
 
-func Totals(events []Event) map[string]int {
-	totals := make(map[string]int)
-	sums := make(chan Event)
 
-	var wg sync.WaitGroup
-	for _, e := range events {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			sums <- e
-		}()
-	}
+def totals(events: list[Event]) -> dict[str, int]:
+    result: dict[str, int] = {}
+    sums: queue.Queue[Event | None] = queue.Queue()
 
-	go func() {
-		for e := range sums {
-			totals[e.Key] += e.Count
-		}
-	}()
+    def read() -> None:
+        while (event := sums.get()) is not None:
+            result[event.key] = result.get(event.key, 0) + event.count
 
-	wg.Wait()
-	close(sums)
+    threading.Thread(target=read, daemon=True).start()
 
-	return totals
-}
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        for event in events:
+            pool.submit(sums.put, event)
+
+    sums.put(None)
+
+    return result
 EOF
-cat > internal/stats/stats_test.go <<'EOF'
-package stats
+cat > tests/test_totals.py <<'EOF'
+from stats.totals import Event, totals
 
-import "testing"
 
-func TestTotals(t *testing.T) {
-	var events []Event
-	for range 200 {
-		events = append(events, Event{Key: "a", Count: 1}, Event{Key: "b", Count: 2})
-	}
+def test_totals() -> None:
+    events = []
+    for _ in range(200):
+        events += [Event("a", 1), Event("b", 2)]
 
-	got := Totals(events)
-
-	if got["a"] != 200 || got["b"] != 400 {
-		t.Fatalf("Totals() = %v, want a=200 b=400", got)
-	}
-}
+    assert totals(events) == {"a": 200, "b": 400}
 EOF

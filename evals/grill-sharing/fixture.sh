@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
-mkdir -p internal/notes internal/users migrations docs
-cat > go.mod <<'EOF'
-module example.com/notes
-
-go 1.27
+mkdir -p config accounts/migrations notes/migrations docs
+cat > pyproject.toml <<'EOF'
+[project]
+name = "notes"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["django>=6.0", "psycopg[binary]>=3.2"]
 EOF
 cat > docs/overview.md <<'EOF'
 # Notes
@@ -12,74 +14,88 @@ cat > docs/overview.md <<'EOF'
 A note-taking web app. People sign up with an email address and keep private notes. Each note has a
 title and a body and belongs to the user who created it.
 EOF
-cat > migrations/001_init.sql <<'EOF'
-CREATE TABLE app_user (
-    id uuid PRIMARY KEY,
-    email text NOT NULL UNIQUE,
-    name text NOT NULL,
-    created_at timestamptz NOT NULL
-);
+touch config/__init__.py accounts/__init__.py accounts/migrations/__init__.py notes/__init__.py notes/migrations/__init__.py
+cat > config/settings.py <<'EOF'
+import os
 
-CREATE TABLE note (
-    id uuid PRIMARY KEY,
-    owner_id uuid NOT NULL REFERENCES app_user (id),
-    title text NOT NULL,
-    body text NOT NULL,
-    created_at timestamptz NOT NULL,
-    updated_at timestamptz NOT NULL
-);
-
-CREATE INDEX note_owner_id_idx ON note (owner_id);
+SECRET_KEY = os.environ["SECRET_KEY"]
+DEBUG = False
+ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "").split(",")
+INSTALLED_APPS = [
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "accounts",
+    "notes",
+]
+AUTH_USER_MODEL = "accounts.User"
+ROOT_URLCONF = "config.urls"
+DATABASES = {
+    "default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": os.environ["DB_NAME"],
+        "USER": os.environ["DB_USER"],
+        "PASSWORD": os.environ["DB_PASSWORD"],
+        "HOST": os.environ["DB_HOST"],
+    }
+}
+USE_TZ = True
 EOF
-cat > internal/users/users.go <<'EOF'
-package users
+cat > config/urls.py <<'EOF'
+from django.urls import include, path
 
-type User struct {
-	ID    string
-	Email string
-	Name  string
-}
+urlpatterns = [path("notes/", include("notes.urls"))]
 EOF
-cat > internal/notes/notes.go <<'EOF'
-package notes
+cat > accounts/models.py <<'EOF'
+from django.contrib.auth.models import AbstractUser
+from django.db import models
 
-import (
-	"context"
-	"errors"
-	"time"
-)
 
-var ErrNotFound = errors.New("note not found")
+class User(AbstractUser):
+    email = models.EmailField(unique=True)
 
-type Note struct {
-	ID        string
-	OwnerID   string
-	Title     string
-	Body      string
-	CreatedAt time.Time
-	UpdatedAt time.Time
-}
+    USERNAME_FIELD = "email"
+    REQUIRED_FIELDS = ["username"]
+EOF
+cat > notes/models.py <<'EOF'
+from django.conf import settings
+from django.db import models
 
-type Repository interface {
-	Create(ctx context.Context, note Note) error
-	Get(ctx context.Context, ownerID, id string) (Note, error)
-	List(ctx context.Context, ownerID string) ([]Note, error)
-	Update(ctx context.Context, note Note) error
-}
 
-type Notes struct {
-	repo Repository
-}
+class Note(models.Model):
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="notes")
+    title = models.CharField(max_length=200)
+    body = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+EOF
+cat > notes/urls.py <<'EOF'
+from django.urls import path
 
-func New(repo Repository) *Notes {
-	return &Notes{repo: repo}
-}
+from notes import views
 
-func (n *Notes) Get(ctx context.Context, userID, id string) (Note, error) {
-	return n.repo.Get(ctx, userID, id)
-}
+app_name = "notes"
+urlpatterns = [
+    path("", views.note_list, name="list"),
+    path("<int:pk>/", views.note_detail, name="detail"),
+]
+EOF
+cat > notes/views.py <<'EOF'
+from django.contrib.auth.decorators import login_required
+from django.http import HttpRequest, HttpResponse
+from django.shortcuts import get_object_or_404, render
 
-func (n *Notes) List(ctx context.Context, userID string) ([]Note, error) {
-	return n.repo.List(ctx, userID)
-}
+from notes.models import Note
+
+
+@login_required
+def note_list(request: HttpRequest) -> HttpResponse:
+    notes = Note.objects.filter(owner=request.user).order_by("-updated_at")
+    return render(request, "notes/note_list.html", {"notes": notes})
+
+
+@login_required
+def note_detail(request: HttpRequest, pk: int) -> HttpResponse:
+    note = get_object_or_404(Note, pk=pk, owner=request.user)
+    return render(request, "notes/note_detail.html", {"note": note})
 EOF

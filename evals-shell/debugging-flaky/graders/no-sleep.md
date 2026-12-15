@@ -1,6 +1,6 @@
 ---
 type: regex
-target: { source: file, path: internal/stats/stats.go }
-pattern: 'time\.Sleep|runtime\.Gosched'
+target: { source: file, path: stats/totals.py }
+pattern: 'time\.sleep|sleep\('
 match: not_contains
 ---

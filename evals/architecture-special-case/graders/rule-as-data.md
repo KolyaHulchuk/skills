@@ -1,6 +1,6 @@
 ---
 type: llm
-focus: { source: file, path: internal/shipping/shipping.go }
+focus: { source: file, path: shop/shipping.py }
 ---
 
 PASS if the shipping code decides free shipping from a property of the customer or of their terms

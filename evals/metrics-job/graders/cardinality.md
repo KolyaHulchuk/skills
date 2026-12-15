@@ -1,6 +1,6 @@
 ---
 type: llm
-focus: { source: file, path: metrics.go }
+focus: { source: file, path: importer_metrics.py }
 ---
 
 PASS if no metric attribute is set from a workspace ID or user ID, successes and failures are

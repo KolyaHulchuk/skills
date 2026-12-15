@@ -1,52 +1,65 @@
 ---
 name: database-schema
-description: Design PostgreSQL tables, columns, keys, indexes and constraints, and write SQL queries in a consistent style. Use when creating or changing a table, column, index or constraint, choosing a column type, or writing or reviewing SQL and sqlc queries.
+description: Design PostgreSQL tables, columns, keys, indexes and constraints as Django models, and write raw SQL in a consistent style. Use when creating or changing a model, field, table, column, index or constraint, choosing a field or column type, or writing or reviewing SQL.
 ---
 
 # Database schema
 
-## Tables and columns
+Django generates the tables from models, so these rules are written as model code. The SQL style
+reference applies to `RunSQL`, raw queries and plain SQL files.
 
-- Table names are singular `snake_case` nouns: `board`, `board_entry`. Reads better in joins
-  (`board.id = entry.board_id`). Use `account` instead of the reserved word `user`.
-- Every table has `id UUID PRIMARY KEY`, `created_at TIMESTAMPTZ NOT NULL` and
-  `updated_at TIMESTAMPTZ NOT NULL`.
-- The application provides every value: UUIDv7 identifiers, timestamps in UTC, versions and
-  defaults. Columns have no `DEFAULT` and the schema has no triggers. The service is the only writer,
-  and values set in code are visible to tests and to the code that wrote them, so no `RETURNING`
-  is needed to read them back.
-- A foreign key column is `<table>_id` and references `<table> (id)`. Choose `ON DELETE` on purpose
-  and write it out.
-- Columns are `NOT NULL` unless absence has a meaning. A nullable timestamp such as `archived_at`
-  replaces a boolean flag plus a timestamp.
+## Models and fields
+
+- Model names are singular nouns in `CamelCase`: `Board`, `BoardEntry`. Keep Django's default
+  table names (`<app>_<model>`) unless the table already exists under another name.
+- Every model has `created_at = models.DateTimeField(auto_now_add=True)` and
+  `updated_at = models.DateTimeField(auto_now=True)`. Put them in one abstract base model that
+  every model in the project inherits.
+- Keep the project's primary key type. In a new project, give models whose ids appear in URLs or an
+  API `id = models.UUIDField(primary_key=True, default=uuid.uuid7, editable=False)` (Python 3.14+;
+  `uuid_utils.uuid7` before), so ids cannot be guessed or counted.
+- The application provides every value: identifiers, timestamps, versions and defaults come from
+  `default=`, `auto_now` and code. No `db_default`, no `RunSQL` defaults and no triggers. Django is
+  the only writer, and values set in code are visible to tests and to the code that wrote them.
+- Name a foreign key after the model it points to (`workspace = models.ForeignKey(Workspace, ...)`),
+  so the column is `workspace_id`. Choose `on_delete` on purpose (`CASCADE` for rows that mean
+  nothing without the parent, `PROTECT` for rows that must stop a delete) and set `related_name`.
+- Fields are required (no `null=True`) unless absence has a meaning. A nullable
+  `archived_at = models.DateTimeField(null=True, blank=True)` replaces an `is_archived` boolean
+  plus a timestamp.
 
 ## Types
 
-| Value                                      | Type                                                                                   |
-| ------------------------------------------ | -------------------------------------------------------------------------------------- |
-| Instant                                    | `TIMESTAMPTZ`, never `TIMESTAMP`                                                       |
-| Calendar day                               | `DATE`                                                                                 |
-| Local wall-clock time of a recurring event | `TIMESTAMP` or `TIME` next to an IANA zone `TEXT` column                               |
-| Identifier                                 | `UUID`                                                                                 |
-| Text                                       | `TEXT`, never `VARCHAR(n)` or `CHAR(n)`; length rules live in the application          |
-| Money and exact quantities                 | `BIGINT` in minor units, never `MONEY`, `REAL` or `DOUBLE PRECISION`                   |
-| Enumerated value                           | `TEXT` mapped to an enum in code, never a PostgreSQL `ENUM` (values cannot be removed) |
-| Optimistic concurrency                     | `version BIGINT NOT NULL`                                                              |
-| Structured data with no fixed shape        | `JSONB`, only when the shape is truly open                                             |
+| Value                                      | Field (PostgreSQL type)                                                    |
+| ------------------------------------------ | -------------------------------------------------------------------------- |
+| Instant                                    | `DateTimeField` with `USE_TZ = True` (`timestamptz`)                       |
+| Calendar day                               | `DateField` (`date`)                                                       |
+| Local wall-clock time of a recurring event | `TimeField` next to a `CharField` with an IANA zone name                   |
+| Identifier                                 | `UUIDField` (`uuid`) or the project's auto field                           |
+| Short single-line text                     | `CharField(max_length=n)` (`varchar(n)`), the limit shared with its form   |
+| Free text                                  | `TextField` (`text`)                                                       |
+| Money and exact quantities                 | `BigIntegerField` in minor units, or `DecimalField`; never `FloatField`    |
+| Enumerated value                           | `CharField` with `choices=Color.choices` from a `models.TextChoices` class |
+| Optimistic concurrency                     | `version = models.PositiveBigIntegerField(default=0)`                      |
+| Structured data with no fixed shape        | `JSONField` (`jsonb`), only when the shape is truly open                   |
 
-Spell each type the same way everywhere, because sqlc type overrides match on the spelling.
+Raising a `CharField`'s `max_length` later is cheap on PostgreSQL; lowering it rewrites and checks
+every row, so pick the real limit.
 
 ## Constraints and indexes
 
-- The database enforces integrity: primary keys, foreign keys, `UNIQUE` and `NOT NULL`. Business
-  rules such as lengths, ranges or allowed colors live in the application, where they change
-  without a migration and backfill.
-- Index every foreign key column. PostgreSQL does not create these indexes and joins and cascading
-  deletes need them.
-- Enforce uniqueness that concurrent requests could break with a unique index, including scoped
-  rules such as one name per workspace: `UNIQUE (workspace_id, name)`.
-- Put the most selective equality column first in a composite index and range columns last.
-- Name constraints and indexes `<table>_<columns>_<suffix>` with `pkey`, `fkey`, `key` or `idx`.
+- The database enforces integrity: primary keys, foreign keys, unique constraints and required
+  fields. Business rules such as ranges or allowed values live in model or form validation, where
+  they change without a migration and a backfill.
+- Django indexes every `ForeignKey` by default. Never set `db_index=False` on one: joins and
+  cascading deletes need the index.
+- Enforce uniqueness that concurrent requests could break with a constraint in `Meta`, including
+  scoped rules such as one name per workspace:
+  `models.UniqueConstraint(fields=["workspace", "name"], name="board_workspace_name_key")`. Never
+  `unique_together`.
+- Add indexes in `Meta.indexes` for the filters and orderings the code runs. Put the most selective
+  equality field first and range fields last.
+- Name constraints and indexes `<model>_<fields>_<suffix>` with `key`, `fkey`, `check` or `idx`.
 
 ## SQL style
 

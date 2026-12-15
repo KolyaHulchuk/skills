@@ -1,14 +1,14 @@
 {
-  "name": "personal",
+  "name": "mykola",
   "owner": {
-    "name": "Volodymyr Filyk"
+    "name": "Mykola"
   },
   "plugins": [
     {
       "name": "skills",
       "source": "./",
-      "description": "Reusable skills for Go, TypeScript, PostgreSQL, Protobuf, observability, writing and the development workflow"
+      "description": "Reusable skills for Python, Django, PostgreSQL, observability, writing and the development workflow"
     }
   ],
-  "description": "Personal skills marketplace"
+  "description": "Mykola's skills marketplace"
 }

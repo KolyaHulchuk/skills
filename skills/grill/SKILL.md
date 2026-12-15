@@ -28,7 +28,7 @@ Example:
 
 ```text
 1. Who can a note be shared with? Options: A) existing users by email, B) anyone with a link,
-   C) both. Recommended: A, because accounts already exist (internal/users) and a link needs a
+   C) both. Recommended: A, because accounts already exist (the accounts app) and a link needs a
    new access model.
 2. What can the person it is shared with do? Options: A) read, B) read and edit.
    Recommended: A for now; editing needs conflict handling the app does not have.

@@ -1,86 +1,72 @@
 #!/usr/bin/env bash
 set -euo pipefail
-mkdir -p internal/customer internal/shipping internal/order
-cat > go.mod <<'EOF'
-module example.com/shop
-
-go 1.27
+mkdir -p shop
+cat > pyproject.toml <<'EOF'
+[project]
+name = "shop"
+version = "0.1.0"
+requires-python = ">=3.12"
 EOF
-cat > internal/customer/customer.go <<'EOF'
-package customer
+touch shop/__init__.py
+cat > shop/customer.py <<'EOF'
+from dataclasses import dataclass
+from enum import StrEnum
 
-type Tier string
 
-const (
-	TierStandard Tier = "standard"
-	TierGold     Tier = "gold"
-)
+class Tier(StrEnum):
+    STANDARD = "standard"
+    GOLD = "gold"
 
-type Customer struct {
-	ID   int64
-	Name string
-	Tier Tier
-}
+
+@dataclass(frozen=True)
+class Customer:
+    id: int
+    name: str
+    tier: Tier
+
+
+class CustomerNotFound(Exception):
+    pass
+
+
+class Store:
+    def __init__(self) -> None:
+        self._by_id = {
+            7: Customer(id=7, name="Globex", tier=Tier.GOLD),
+            42: Customer(id=42, name="Acme", tier=Tier.STANDARD),
+            99: Customer(id=99, name="Initech", tier=Tier.STANDARD),
+        }
+
+    def get(self, customer_id: int) -> Customer:
+        try:
+            return self._by_id[customer_id]
+        except KeyError as err:
+            raise CustomerNotFound(f"get customer {customer_id}") from err
 EOF
-cat > internal/customer/store.go <<'EOF'
-package customer
+cat > shop/order.py <<'EOF'
+from dataclasses import dataclass
 
-import "errors"
 
-var ErrNotFound = errors.New("customer not found")
-
-type Store struct {
-	byID map[int64]Customer
-}
-
-func NewStore() *Store {
-	return &Store{byID: map[int64]Customer{
-		7:  {ID: 7, Name: "Globex", Tier: TierGold},
-		42: {ID: 42, Name: "Acme", Tier: TierStandard},
-		99: {ID: 99, Name: "Initech", Tier: TierStandard},
-	}}
-}
-
-func (s *Store) Get(id int64) (Customer, error) {
-	c, ok := s.byID[id]
-	if !ok {
-		return Customer{}, ErrNotFound
-	}
-
-	return c, nil
-}
+@dataclass(frozen=True)
+class Order:
+    customer_id: int
+    subtotal_cents: int
 EOF
-cat > internal/order/order.go <<'EOF'
-package order
+cat > shop/shipping.py <<'EOF'
+from shop.customer import Customer, Tier
+from shop.order import Order
 
-type Order struct {
-	CustomerID    int64
-	SubtotalCents int64
-}
-EOF
-cat > internal/shipping/shipping.go <<'EOF'
-package shipping
+STANDARD_CENTS = 799
+FREE_OVER_CENTS = 10_000
+GOLD_FREE_OVER_CENTS = 5_000
 
-import (
-	"example.com/shop/internal/customer"
-	"example.com/shop/internal/order"
-)
 
-const (
-	standardCents      = 799
-	freeOverCents      = 10000
-	goldFreeOverCents  = 5000
-)
+def cost_cents(customer: Customer, order: Order) -> int:
+    if customer.tier == Tier.GOLD and order.subtotal_cents >= GOLD_FREE_OVER_CENTS:
+        return 0
 
-func CostCents(c customer.Customer, o order.Order) int64 {
-	if c.Tier == customer.TierGold && o.SubtotalCents >= goldFreeOverCents {
-		return 0
-	}
+    if order.subtotal_cents >= FREE_OVER_CENTS:
+        return 0
 
-	if o.SubtotalCents >= freeOverCents {
-		return 0
-	}
-
-	return standardCents
-}
+    return STANDARD_CENTS
 EOF

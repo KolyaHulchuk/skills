@@ -20,8 +20,9 @@ reaches the bug:
 5. a comparison of two versions or configs; with a known good commit, `git bisect run` the command.
 
 For a flaky failure, raise the rate until it fails reliably: repeat the test many times
-(`go test -count=200 -race`, `cargo test` in a loop, `--repeat-each` in Playwright), add load, run in
-parallel. A race detector or sanitizer often turns a rare failure into a certain one.
+(`pytest --count=200 -x` with pytest-repeat, `--repeat-each` in Playwright), shuffle the order
+with pytest-randomly, add load, run in parallel (`pytest -n auto`). Running the test alone and then
+with the whole suite tells a race in the code from state shared between tests.
 
 Done when the command fails on this bug every time, in seconds, without a person in the loop. If you
 cannot build one, stop and say what you tried and what you need: access, a captured artifact or
@@ -36,7 +37,7 @@ regression test.
 ## 3. Hypothesize
 
 Write 2-4 candidate causes, most likely first. Each predicts something you can check: "if the reader
-goroutine is not awaited, the test passes when the function waits for it".
+thread is not joined, the test passes when the function waits for it".
 
 ## 4. Test one at a time
 

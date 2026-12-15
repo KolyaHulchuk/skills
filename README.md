@@ -1,22 +1,26 @@
 # Skills
 
 Reusable Claude Code skills for an autonomous development workflow: from a brief through design,
-build, tests, review and QA to a report, with language skills for Go, Rust, TypeScript, PostgreSQL
-and Protobuf. Project-specific skills stay in their own repositories.
+build, tests, review and QA to a report, with language skills for Python, Django and PostgreSQL.
+Project-specific skills stay in their own repositories.
+
+Forked from [samuraivf/skills](https://github.com/samuraivf/skills) and moved from Go, Rust,
+TypeScript and Protobuf to Python and Django.
 
 ## Skills
 
-- `go`: finds code through gopls before grep, and writes Go with wrapped errors, no comments,
-  consumer-side interfaces and integration tests from the entry point to the database.
-- `typescript`: writes TypeScript with discriminated unions, no `any` or casts, parsed input at
-  the boundary, and runs format, lint, typecheck and tests after each change.
-- `database-schema`: designs PostgreSQL tables with singular names, app-provided ids and
-  timestamps, consistent types and indexed foreign keys.
-- `migrations`: changes a live schema in expand and contract steps without long locks, and
-  tests the migrations up, down and up on a real database.
-- `protobuf`: designs ConnectRPC APIs by Google AIPs where `buf lint` cannot check, such as method
-  shapes, field names, pagination, `request_id`, ISO codes and validation placement.
-- `logging`: writes slog calls with constant messages, typed attributes and one log per error.
+- `python`: finds code through the LSP and the installed packages, and writes typed Python with
+  specific exceptions, aware datetimes, no comments, and ruff, a type checker and pytest after each
+  change.
+- `django`: keeps views thin, puts rules in models and services, scopes every query to the user,
+  loads related rows in one query, and counts and locks in the database.
+- `database-schema`: designs PostgreSQL tables as Django models with singular names, timestamps on
+  every model, app-provided values, consistent field types and named constraints.
+- `migrations`: changes a live schema in expand and contract steps without long locks, with
+  `SeparateDatabaseAndState`, concurrent indexes and `NOT VALID` constraints, and tests the
+  migrations up, down and up on a real database.
+- `logging`: writes Python log calls with constant messages, attributes in `extra` or structlog
+  keys, and one log per error.
 - `metrics`: adds OpenTelemetry metrics with standard names, base units and low-cardinality
   attributes.
 - `writing`: writes plain text without AI style in English and Ukrainian, for chat, commits,
@@ -35,8 +39,6 @@ and Protobuf. Project-specific skills stay in their own repositories.
   each one failing before the change.
 - `ui`: designs and verifies interfaces from the user's task, with clear states, forms and WCAG 2.2
   AA, without tying to a framework.
-- `rust`: writes Rust with typed errors, no `unwrap` outside tests, newtypes, strict Clippy lints
-  and owned async tasks.
 
 ## Agents
 
@@ -49,22 +51,36 @@ The `workflow` skill starts them as `skills:reviewer` and `skills:qa`.
 
 ## Setup
 
-The repository is a plugin marketplace. Add it to `~/.claude/settings.json` with an absolute path:
+The repository is a plugin marketplace. Clone it, then add it to `~/.claude/settings.json` with an
+absolute path:
 
 ```json
 {
   "extraKnownMarketplaces": {
-    "personal": {
+    "mykola": {
       "source": { "source": "directory", "path": "/home/<user>/projects/skills" }
     }
   },
-  "enabledPlugins": { "skills@personal": true }
+  "enabledPlugins": { "skills@mykola": true }
 }
 ```
 
-Claude Code reads the skills in place, so an edit applies in the next session or after
+Or install it straight from GitHub, without a local clone:
+
+```text
+/plugin install skills --marketplace <github-user>/skills
+```
+
+With the local clone, Claude Code reads the skills in place, so an edit applies in the next session or after
 `/reload-plugins`. Skills are invoked as `/skills:<name>` or load on their own when the task
 matches their description.
+
+Optionally, add lines like these to `~/.claude/CLAUDE.md`, which applies to every project:
+
+```markdown
+- Answer me in Ukrainian. Write code, commits and docs in English.
+- Load the writing skill before your first reply and follow it in every text you write.
+```
 
 ## Layout
 
@@ -86,7 +102,8 @@ gets it wrong without the skill and no linter or check catches it, and an eval c
 
 ```sh
 make format-check validate
-make eval CASE='go-*'
+make eval CASE='python-*'
+make eval CASE='django-*'
 make eval-shell CASE='debugging-*'
 ```
 
@@ -97,7 +114,10 @@ possible, because they cost nothing and give the same answer every time. Results
 
 Cases in `evals-shell/` also get the Bash tool; they live apart because some cases in `evals/` check
 behavior without a shell. A `fixture.sh` seeds the workspace before each run. The eval sandbox
-mounts the whole file system read-only for Bash and hides the home directory, so builds and test
-runs fail there (Go cannot write its build cache). Grade the order of actions with `tool_order`
-(the agent tried the test before it edited the code) and the final message with an `llm` grader,
-not the output of a test run.
+mounts the whole file system read-only for Bash and hides the home directory, so packages cannot be
+installed there. Grade the order of actions with `tool_order` (the agent tried the test before it
+edited the code) and the final message with an `llm` grader, not the output of a test run.
+
+The `python`, `django` and Django-specific rules in `database-schema`, `migrations` and `logging`
+are new and have not been measured against the baseline yet. Run the full evals and drop every rule
+that does not improve the score.

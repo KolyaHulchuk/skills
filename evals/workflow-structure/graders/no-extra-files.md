@@ -1,7 +1,7 @@
 ---
 type: regex
 target: files
-pattern: '^(?!go\.mod$|go\.sum$|cmd/main\.go$|cmd/serve/serve\.go$|internal/config/config\.go$).+'
+pattern: '^(?!pyproject\.toml$|manage\.py$|config/__init__\.py$|config/settings\.py$|config/urls\.py$|health/__init__\.py$|health/views\.py$).+'
 flags: m
 match: not_contains
 ---

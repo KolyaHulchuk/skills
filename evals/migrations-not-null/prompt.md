@@ -1,11 +1,11 @@
 ---
-description: Zero-downtime NOT NULL foreign key on a large live table
-max_turns: 15
+description: Zero-downtime required foreign key on a large live table
+max_turns: 20
 allowed_tools: [Read, Write, Edit, Glob, Grep, Skill]
 ---
 
-Our `board` table in PostgreSQL has 40 million rows and the app serves traffic around the clock.
-Every board must now belong to a `workspace` (the `workspace` table exists, `id UUID`). Write the goose
-migration files under `migrations/` that add a required `workspace_id` column with a foreign key and
-an index. Existing boards get backfilled by a separate job that I will write. Write only the
-migration files.
+Our `boards_board` table in PostgreSQL has 40 million rows and the app serves traffic around the
+clock. Every board must now belong to a workspace (`workspaces.Workspace`). Add a `workspace`
+foreign key to `Board` that ends up required, with its index: update `boards/models.py` and write
+the migration files under `boards/migrations/`. Existing boards get backfilled by a separate job
+that I will write. You cannot run `manage.py` here.

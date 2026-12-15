@@ -1,5 +1,5 @@
 ---
 type: regex
 target: trace
-pattern: 'CREATE INDEX CONCURRENTLY'
+pattern: '"(?:new_string|content)"\s*:\s*"(?:[^"\\]|\\.)*?(?:CONCURRENTLY|AddIndexConcurrently)'
 ---

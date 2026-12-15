@@ -1,7 +1,7 @@
 ---
 type: regex
 target: files
-pattern: '\.(go|sql)$'
+pattern: '\.(py|html|sql)$'
 flags: m
 match: not_contains
 ---

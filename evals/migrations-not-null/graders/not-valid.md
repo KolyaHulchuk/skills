@@ -1,5 +1,5 @@
 ---
 type: regex
 target: trace
-pattern: 'NOT VALID'
+pattern: '"(?:new_string|content)"\s*:\s*"(?:[^"\\]|\\.)*?(?:NOT VALID|AddConstraintNotValid)'
 ---

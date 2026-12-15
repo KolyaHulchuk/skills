@@ -1,7 +1,7 @@
 OXFMT := npx --yes oxfmt@0.77.0
 CASE ?= *
 
-.PHONY: help format format-check validate eval eval-shell
+.PHONY: help format format-check validate eval eval-quick eval-shell
 
 help:
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'

@@ -1,5 +1,5 @@
 ---
 type: file_exists
-path: '**/*_test.go'
+path: '**/test*.py'
 exists: false
 ---

@@ -1,54 +1,52 @@
 #!/usr/bin/env bash
 set -euo pipefail
-mkdir -p internal/users internal/billing
-cat > go.mod <<'EOF'
-module example.com/app
+mkdir -p app tests
+cat > pyproject.toml <<'EOF'
+[project]
+name = "app"
+version = "0.1.0"
+requires-python = ">=3.12"
 
-go 1.27
+[tool.pytest.ini_options]
+pythonpath = ["."]
 EOF
 cat > Makefile <<'EOF'
 .PHONY: check
 check:
-	go vet ./...
-	go test ./...
+	ruff check .
+	pytest
 EOF
-cat > internal/users/users.go <<'EOF'
-package users
+touch app/__init__.py
+cat > app/users.py <<'EOF'
+class UserNotFound(Exception):
+    pass
 
-import (
-	"errors"
-	"fmt"
-)
 
-var errMissing = errors.New("missing")
+def load(user_id: str) -> str:
+    if not user_id:
+        raise UserNotFound(f"failed to load user {user_id!r}")
 
-func Load(id string) (string, error) {
-	if id == "" {
-		return "", fmt.Errorf("failed to load user %s: %w", id, errMissing)
-	}
-
-	return id, nil
-}
+    return user_id
 EOF
-cat > internal/billing/billing.go <<'EOF'
-package billing
+cat > app/billing.py <<'EOF'
+class PaymentDeclined(Exception):
+    pass
 
-import (
-	"errors"
-	"fmt"
-)
 
-var errDeclined = errors.New("declined")
+def charge(invoice_id: str, cents: int) -> None:
+    if cents <= 0:
+        raise PaymentDeclined(f"charge invoice {invoice_id}")
 
-func Charge(id string, cents int64) error {
-	if cents <= 0 {
-		return fmt.Errorf("charge %s: %w", id, errDeclined)
-	}
+    if cents > 1_000_000:
+        raise PaymentDeclined(f"failed to charge invoice {invoice_id}")
+EOF
+cat > tests/test_billing.py <<'EOF'
+import pytest
 
-	if cents > 1_000_000 {
-		return fmt.Errorf("failed to charge invoice %s: %w", id, errDeclined)
-	}
+from app.billing import PaymentDeclined, charge
 
-	return nil
-}
+
+def test_rejects_zero_amount() -> None:
+    with pytest.raises(PaymentDeclined):
+        charge("inv-1", 0)
 EOF

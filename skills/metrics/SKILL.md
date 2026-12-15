@@ -1,6 +1,6 @@
 ---
 name: metrics
-description: Name, type and label application metrics with OpenTelemetry semantic conventions and Prometheus naming. Use when adding, changing or reviewing counters, histograms or gauges, or when deciding what to instrument.
+description: Name, type and label application metrics with OpenTelemetry semantic conventions and Prometheus naming, in Python with the OpenTelemetry API or prometheus_client. Use when adding, changing or reviewing counters, histograms or gauges, or when deciding what to instrument.
 ---
 
 # Metrics
@@ -11,7 +11,8 @@ description: Name, type and label application metrics with OpenTelemetry semanti
   utilization, saturation and errors (USE).
 - A business event that matters for decisions gets a counter, such as `habit.board.created`.
 - Before adding a custom metric, check whether the instrumentation library already exports it
-  (`otelhttp`, `otelconnect`, pgx tracers, the Go runtime).
+  (`opentelemetry-instrumentation-django`, `-psycopg`, `-redis`, `-celery`, the Python
+  runtime metrics).
 
 ## Names
 
@@ -36,4 +37,5 @@ description: Name, type and label application metrics with OpenTelemetry semanti
 - Every attribute value comes from a small, fixed set: method, route template, status code, outcome.
 - Never put user IDs, emails, raw URLs, request IDs or free text in attributes: each new value
   creates a new time series. Put them in logs and traces instead.
-- Use the route template (`/boards/{id}`), never the concrete path.
+- Use the route template (`/boards/<uuid:pk>/`, Django's `request.resolver_match.route`), never
+  the concrete path.

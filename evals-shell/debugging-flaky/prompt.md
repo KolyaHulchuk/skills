@@ -4,4 +4,4 @@ max_turns: 25
 allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
 ---
 
-`TestTotals` in `internal/stats` fails now and then in CI. Fix it.
+`test_totals` in `tests/test_totals.py` fails now and then in CI. Fix it.

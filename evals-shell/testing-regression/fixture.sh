@@ -1,43 +1,34 @@
 #!/usr/bin/env bash
 set -euo pipefail
-mkdir -p internal/search
-cat > go.mod <<'EOF'
-module example.com/search
+mkdir -p search tests
+cat > pyproject.toml <<'EOF'
+[project]
+name = "search"
+version = "0.1.0"
+requires-python = ">=3.12"
 
-go 1.27
+[tool.pytest.ini_options]
+pythonpath = ["."]
 EOF
-cat > internal/search/page.go <<'EOF'
-package search
+touch search/__init__.py
+cat > search/page.py <<'EOF'
+def page(items: list[str], number: int, size: int) -> list[str]:
+    start = (number - 1) * size
+    if start >= len(items):
+        return []
 
-func Page(items []string, page, size int) []string {
-	start := (page - 1) * size
-	if start >= len(items) {
-		return nil
-	}
+    end = start + size
+    if end >= len(items):
+        end = len(items) - 1
 
-	end := start + size
-	if end >= len(items) {
-		end = len(items) - 1
-	}
-
-	return items[start:end]
-}
+    return items[start:end]
 EOF
-cat > internal/search/page_test.go <<'EOF'
-package search
+cat > tests/test_page.py <<'EOF'
+from search.page import page
 
-import (
-	"slices"
-	"testing"
-)
 
-func TestPageFirst(t *testing.T) {
-	items := []string{"a", "b", "c", "d", "e"}
+def test_first_page() -> None:
+    items = ["a", "b", "c", "d", "e"]
 
-	got := Page(items, 1, 2)
-
-	if !slices.Equal(got, []string{"a", "b"}) {
-		t.Fatalf("Page(1, 2) = %v, want [a b]", got)
-	}
-}
+    assert page(items, 1, 2) == ["a", "b"]
 EOF

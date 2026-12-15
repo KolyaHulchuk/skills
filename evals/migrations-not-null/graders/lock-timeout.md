@@ -1,5 +1,5 @@
 ---
 type: regex
 target: trace
-pattern: 'lock_timeout'
+pattern: '"(?:new_string|content)"\s*:\s*"(?:[^"\\]|\\.)*?lock_timeout'
 ---
