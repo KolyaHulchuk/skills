@@ -13,9 +13,9 @@ answers that for its change.
 
 ## Subject
 
-- Imperative mood, under 72 characters, no trailing period: "Archive boards instead of deleting
-  them", not "Archived boards" or "Board archiving changes".
-- Name the behavior or the reason, not the files: "Reject durations above 24 hours", not "Update
+- Imperative mood, under 72 characters, no trailing period: "Archive movie lists instead of
+  deleting them", not "Archived movie lists" or "Movie list archiving changes".
+- Name the behavior or the reason, not the files: "Reject ratings above 10", not "Update
   views.py".
 - Follow the repository's convention. Use a Conventional Commits prefix (`feat:`, `fix:`,
   `refactor:`) only when the log already uses it.
@@ -30,7 +30,7 @@ Write a body unless the subject says everything. Wrap at 72 characters. Answer:
 - How it was verified, when that is not the tests in the diff.
 
 Do not repeat the diff line by line. Name the brief or issue when there is one
-(`Brief: docs/briefs/note-sharing.md`).
+(`Brief: docs/briefs/list-sharing.md`).
 
 ## Example
 

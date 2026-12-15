@@ -33,7 +33,7 @@ Gate: every requirement has a place in the design.
 
 ## 3. Build
 
-- In a git repository, work on a branch named after the change (`feat/note-sharing`,
+- In a git repository, work on a branch named after the change (`feat/list-sharing`,
   `fix/last-page`), created from the current branch. Never commit to `main` or `master`, never
   push.
 - Find the command that proves the change before editing: a test, a build, a request. For a bug,
@@ -52,7 +52,7 @@ Gate: every requirement has a place in the design.
   of dependencies), write a script or codemod that does it, prove it on one unit, then run it on
   all. Commit the script when it will be useful again; otherwise delete it after use.
 - Create only the files the change needs. Remove temporary files.
-- The project's full check is one command that CI also runs (`make check`, `npm run check`). When
+- The project's full check is one command that CI also runs (`make check`). When
   there is none, add it in its own commit, so the gates hold without anyone remembering them.
 
 Gate: the project's full check passes (format, lint, types, all tests, build).

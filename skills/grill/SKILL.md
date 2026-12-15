@@ -27,8 +27,8 @@ Ask about decisions, never about facts. The user should answer a round in one li
 Example:
 
 ```text
-1. Who can a note be shared with? Options: A) existing users by email, B) anyone with a link,
-   C) both. Recommended: A, because accounts already exist (the accounts app) and a link needs a
+1. Who can a movie list be shared with? Options: A) existing users by email, B) anyone with a link,
+   C) both. Recommended: A, because accounts already exist (the users app) and a link needs a
    new access model.
 2. What can the person it is shared with do? Options: A) read, B) read and edit.
    Recommended: A for now; editing needs conflict handling the app does not have.

@@ -18,7 +18,7 @@ Try each in order and stop at the first that works:
    checker enforces.
 3. Lint rule: enable an existing `ruff` rule, ban an import or call with ruff's
    `flake8-tidy-imports` `banned-api` setting, or write a `semgrep` or `ast-grep` pattern (an
-   `oxlint`/ESLint rule for front-end code). Its message names the fix: "Name the operation, not
+   ESLint rule for front-end JavaScript). Its message names the fix: "Name the operation, not
    the failure: no \"failed to\"."
 4. Test: a test of the behavior, or an architecture test that checks imports, names or file layout.
 5. Script: a check in the project's check target when no tool above fits.

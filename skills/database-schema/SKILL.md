@@ -10,7 +10,7 @@ reference applies to `RunSQL`, raw queries and plain SQL files.
 
 ## Models and fields
 
-- Model names are singular nouns in `CamelCase`: `Board`, `BoardEntry`. Keep Django's default
+- Model names are singular nouns in `CamelCase`: `Movie`, `MovieListItem`. Keep Django's default
   table names (`<app>_<model>`) unless the table already exists under another name.
 - Every model has `created_at = models.DateTimeField(auto_now_add=True)` and
   `updated_at = models.DateTimeField(auto_now=True)`. Put them in one abstract base model that
@@ -21,8 +21,8 @@ reference applies to `RunSQL`, raw queries and plain SQL files.
 - The application provides every value: identifiers, timestamps, versions and defaults come from
   `default=`, `auto_now` and code. No `db_default`, no `RunSQL` defaults and no triggers. Django is
   the only writer, and values set in code are visible to tests and to the code that wrote them.
-- Name a foreign key after the model it points to (`workspace = models.ForeignKey(Workspace, ...)`),
-  so the column is `workspace_id`. Choose `on_delete` on purpose (`CASCADE` for rows that mean
+- Name a foreign key after the model it points to (`movie = models.ForeignKey(Movie, ...)`),
+  so the column is `movie_id`. Choose `on_delete` on purpose (`CASCADE` for rows that mean
   nothing without the parent, `PROTECT` for rows that must stop a delete) and set `related_name`.
 - Fields are required (no `null=True`) unless absence has a meaning. A nullable
   `archived_at = models.DateTimeField(null=True, blank=True)` replaces an `is_archived` boolean
@@ -54,8 +54,8 @@ every row, so pick the real limit.
 - Django indexes every `ForeignKey` by default. Never set `db_index=False` on one: joins and
   cascading deletes need the index.
 - Enforce uniqueness that concurrent requests could break with a constraint in `Meta`, including
-  scoped rules such as one name per workspace:
-  `models.UniqueConstraint(fields=["workspace", "name"], name="board_workspace_name_key")`. Never
+  scoped rules such as one list name per user:
+  `models.UniqueConstraint(fields=["user", "name"], name="movielist_user_name_key")`. Never
   `unique_together`.
 - Add indexes in `Meta.indexes` for the filters and orderings the code runs. Put the most selective
   equality field first and range fields last.

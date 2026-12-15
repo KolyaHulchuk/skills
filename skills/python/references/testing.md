@@ -26,12 +26,12 @@ Django tests, read the `django` skill's testing reference as well.
 
 - Use plain `assert` with the full expected value: `assert page(items, 3, 2) == ["e"]`, not
   `assert len(result) == 1`. Never `unittest.TestCase` assertion methods in a pytest project.
-- Check exceptions with `pytest.raises(BoardAlreadyArchived)`, and add `match=` when the message is
+- Check exceptions with `pytest.raises(MovieListAlreadyArchived)`, and add `match=` when the message is
   part of the behavior. Never `pytest.raises(Exception)`.
-- Name tests after the behavior: `test_rejects_archived_board`, not `test_archive_2`.
+- Name tests after the behavior: `test_rejects_archived_movie_list`, not `test_archive_2`.
 - Use `@pytest.mark.parametrize` when cases differ only in data, with `pytest.param(..., id="...")`
   so a failure names the case. Keep a separate test when the setup differs.
-- Isolate tests by data, not by cleanup: each test creates its own user or workspace with a new id,
+- Isolate tests by data, not by cleanup: each test creates its own user or movie list with a new id,
   so tests pass in any order (`pytest-randomly`) and in parallel (`pytest -n auto`).
 - Never `time.sleep`. Control the clock with `time-machine` and pass a clock to code that reads the
   time. Poll for an asynchronous effect with a deadline.
